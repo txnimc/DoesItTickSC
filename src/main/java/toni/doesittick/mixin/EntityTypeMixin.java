@@ -1,13 +1,13 @@
 package toni.doesittick.mixin;
 
 import net.minecraft.core.Holder;
-import org.spongepowered.asm.mixin.Final;
-import org.spongepowered.asm.mixin.Shadow;
-import toni.doesittick.DoesItTick;
-import toni.doesittick.api.Tickable;
 import net.minecraft.world.entity.EntityType;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
+import toni.doesittick.api.Tickable;
+import toni.doesittick.foundation.config.AllConfigs;
 
 @Mixin(EntityType.class)
 public class EntityTypeMixin implements Tickable.EntityType {
@@ -18,10 +18,10 @@ public class EntityTypeMixin implements Tickable.EntityType {
     @Override
     public Boolean doespotatotick$shouldAlwaysTick() {
         if (doespotatotick$shouldAlwaysTick == null) {
-            var id = builtInRegistryHolder.key().location();
+            var id = builtInRegistryHolder.key().identifier();
             doespotatotick$shouldAlwaysTick =
-                DoesItTick.ENTITIES_WHITELIST.get().contains(id.toString()) ||
-                    DoesItTick.ENTITIES_MOD_ID_WHITELIST.get().contains(id.getNamespace());
+                AllConfigs.common().entitiesWhitelist.get().contains(id.toString()) ||
+                    AllConfigs.common().entitiesModIdWhitelist.get().contains(id.getNamespace());
         }
 
         return this.doespotatotick$shouldAlwaysTick;
@@ -30,10 +30,10 @@ public class EntityTypeMixin implements Tickable.EntityType {
     @Override
     public Boolean doespotatotick$shouldAlwaysTickInRaid() {
         if (doespotatotick$shouldAlwaysTickInRaid == null) {
-            var id = builtInRegistryHolder.key().location();
+            var id = builtInRegistryHolder.key().identifier();
             doespotatotick$shouldAlwaysTickInRaid =
-                DoesItTick.RAID_ENTITIES_WHITELIST.get().contains(id.toString()) ||
-                    DoesItTick.RAID_ENTITIES_MOD_ID_LIST.get().contains(id.getNamespace());
+                AllConfigs.common().raidEntitiesWhitelist.get().contains(id.toString()) ||
+                    AllConfigs.common().raidEntitiesModIdWhitelist.get().contains(id.getNamespace());
         }
 
         return this.doespotatotick$shouldAlwaysTickInRaid;

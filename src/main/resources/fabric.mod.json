@@ -1,32 +1,25 @@
 {
-	"schemaVersion": 1,
-	"id": "${id}",
-	"name": "${display_name}",
-	"version": "${modversion}",
-	"description": "${description}",
-	"authors": [
-		"${author}"
-	],
-	"contact": {
-		"sources": "https://github.com/${github}/${name}",
-		"issues": "https://github.com/${github}/${name}/issues"
-	},
-	"license": "${license}",
-	"icon": "assets/${namespace}/textures/mod_logo.png",
-	"environment": "*",
-	"entrypoints": {
-		"main": [
-			"${group}.${namespace}.${name}"
-		]
-	},
-	"mixins": [
-		"mixins.${mixinid}.json"
-	],
-	"depends": {
-		${depends}
-		"fabricloader": ">=0.15.0",
-		"minecraft": "${mc}",
-		"fabric-api": "*"
-	},
-	"accessWidener": "${id}.accesswidener"
+  "schemaVersion": 1,
+  "id": "${id}",
+  "version": "${version}",
+  "name": "${name}",
+  "description": "${description}",
+  "authors": ["${author}"],
+  "contact": { "homepage": "${homepage}" },
+  "license": "${license}",
+  "icon": "assets/does_it_tick/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["toni.doesittick.platform.fabric.FabricEntry"],
+    "client": ["toni.doesittick.platform.fabric.FabricClientEntry"]
+  },
+  "mixins": ["does_it_tick.mixins.json"],
+  "depends": {
+    "fabricloader": ">=${fabric_loader}",
+    "minecraft": "${mc_range}",
+    "java": ">=${java}",
+    "txnilib": ">=2.0.0",
+    "chunkactivitytracker": ">=2.0.0",
+    "fabric-api": "*"
+  }
 }

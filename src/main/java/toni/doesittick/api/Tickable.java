@@ -8,6 +8,5 @@ public final class Tickable {
 
     public interface Level {
         boolean doespotatotick$isInOptimizableDimension();
-        void doespotatotick$setIsInOptimizableDimension();
     }
 }

@@ -1,0 +1,4 @@
+[
+  {"from": ".identifier()", "to": ".location()", "when": "<26.1"},
+  {"from": "entityTags()", "to": "getTags()", "when": "<26.1"}
+]

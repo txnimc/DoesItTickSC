@@ -1,0 +1,29 @@
+# Far from players an entity stops ticking; near a player, and in a chunk players have spent time in, it keeps ticking.
+
+cmd gamemode creative @a
+cmd tp @a 0.5 -60 0.5 -90 0
+cmd forceload remove all
+cmd forceload add 0 0
+cmd forceload add 200 8
+wait 40
+cmd summon minecraft:armor_stand 0.5 -60 3.5 {Tags:["dit"]}
+cmd kill @e[tag=dit]
+cmd summon minecraft:cow 3.5 -60 0.5 {Tags:["dit","dit_near"],NoAI:1b}
+cmd summon minecraft:cow 200.5 -60 8.5 {Tags:["dit","dit_far"],NoAI:1b}
+wait 40
+java mod_loaded
+java mark dit_near
+java mark dit_far
+wait 40
+java ticking dit_near
+java frozen dit_far
+shot near_cow
+# the player has now been in this chunk for more than 15 seconds: it is active, its entities tick with nobody near
+wait 340
+cmd tp @a 600.5 -60 0.5 -90 0
+wait 60
+java mark dit_near
+wait 40
+java ticking dit_near
+java frozen dit_far
+logged director_ran /\[playtest\] finished/
