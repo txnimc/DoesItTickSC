@@ -2,12 +2,10 @@
 
 ## 2.0.0
 
-- Now for Minecraft 26.3, 26.1.2, 1.21.1 (Fabric, NeoForge) and 1.20.1 (Fabric, Forge), from one source tree.
-- Needs TxniLib 2.0 and Chunk Activity Tracker 2.0. Forge Config API Port is no longer needed. The config file is
-  still `does_it_tick-common.toml`, with the same options.
-- FTB Chunks and Open Parties and Claims are found when the game runs: no version of them is built against.
-- The option `SendWarningMessageWhenPlayerLogIn` is gone: it did nothing.
-- A horizontal tick distance above 46340 no longer turns the mod off (the number overflowed).
+- Modernize on new template
+- Update to 26.4
+- Needs TxniLib 2.0 and Chunk Activity Tracker 2.0
+- Fix large tick distances disabling the mod
 
 ## 1.1.4
 
