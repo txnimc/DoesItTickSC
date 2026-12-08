@@ -42,7 +42,7 @@ The whitelists are read when the game starts.
 
 | | |
 |---|---|
-| Minecraft | 26.3, 26.1.2, 1.21.1 (Fabric, NeoForge), 1.20.1 (Fabric, Forge) |
+| Minecraft | 26.4, 26.1.2, 1.21.1 (Fabric, NeoForge), 1.20.1 (Fabric, Forge) |
 | Required | [TxniLib](https://modrinth.com/mod/txnilib) 2.0, [Chunk Activity Tracker](https://modrinth.com/mod/chunk-activity-tracker) 2.0, Fabric API on Fabric |
 | Optional | FTB Chunks, Open Parties and Claims |
 
