@@ -31,7 +31,6 @@ import toni.doesittick.integration.FTBChunkClaimProvider;
 import toni.doesittick.integration.IChunkClaimProvider;
 import toni.doesittick.integration.OPACChunkClaimProvider;
 import toni.doesittick.platform.Platform;
-import toni.doesittick.playtest.PlaytestBoot;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -71,7 +70,6 @@ public final class DoesItTick {
             ftbClaims = new FTBChunkClaimProvider();
         if (platform.isModLoaded("openpartiesandclaims"))
             opacClaims = new OPACChunkClaimProvider();
-        PlaytestBoot.init();
         LOG.info("{} loaded on {}", NAME, platform.loader());
     }
 
