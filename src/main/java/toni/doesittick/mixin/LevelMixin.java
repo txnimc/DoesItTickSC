@@ -30,6 +30,9 @@ public abstract class LevelMixin implements Tickable.Level {
 
     @Inject(method = "guardEntityTick", at = @At("HEAD"), cancellable = true)
     private void doespotatotick$optimizeEntitiesTick(Consumer<Entity> consumerEntity, Entity entity, CallbackInfo ci) {
-        if (!DoesItTick.isTickable(entity)) ci.cancel();
+        if (!DoesItTick.isTickable(entity)) {
+            DoesItTick.whileFrozen(entity);
+            ci.cancel();
+        }
     }
 }

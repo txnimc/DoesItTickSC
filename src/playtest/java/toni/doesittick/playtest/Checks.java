@@ -32,6 +32,15 @@ public final class Checks implements CheckSet {
             boolean ok = entity != null && before != null && entity.tickCount > before && DoesItTick.isTickable(entity);
             return ol1v3.comparator.api.Checks.result(ok, entity == null ? "no entity tagged " + tag : "age " + before + " -> " + entity.tickCount + ", tickable " + DoesItTick.isTickable(entity));
         });
+        ol1v3.comparator.api.Checks.registerWithArgument("gone", tag -> {
+            var entity = tagged(tag.trim());
+            return ol1v3.comparator.api.Checks.result(entity == null || !entity.isAlive(), entity == null ? "despawned" : "still there at " + entity.blockPosition());
+        });
+        ol1v3.comparator.api.Checks.registerWithArgument("riding_ticks", tag -> {
+            var entity = tagged(tag.trim());
+            boolean ok = entity != null && !entity.getPassengers().isEmpty() && DoesItTick.isTickable(entity);
+            return ol1v3.comparator.api.Checks.result(ok, entity == null ? "no entity tagged " + tag : "passengers " + entity.getPassengers().size() + ", tickable " + (entity != null && DoesItTick.isTickable(entity)));
+        });
         ol1v3.comparator.api.Checks.registerWithArgument("frozen", tag -> {
             var entity = tagged(tag.trim());
             Integer before = MARKS.get(tag.trim());

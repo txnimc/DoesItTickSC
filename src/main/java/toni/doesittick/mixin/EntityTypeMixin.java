@@ -19,7 +19,7 @@ public class EntityTypeMixin implements Tickable.EntityType {
     public Boolean doespotatotick$shouldAlwaysTick() {
         if (doespotatotick$shouldAlwaysTick == null) {
             var id = builtInRegistryHolder.key().identifier();
-            doespotatotick$shouldAlwaysTick =
+            doespotatotick$shouldAlwaysTick = toni.doesittick.DoesItTick.alwaysTicks(id.getNamespace(), id.toString()) ||
                 AllConfigs.common().entitiesWhitelist.get().contains(id.toString()) ||
                     AllConfigs.common().entitiesModIdWhitelist.get().contains(id.getNamespace());
         }

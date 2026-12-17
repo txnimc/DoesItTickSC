@@ -26,4 +26,16 @@ java mark dit_near
 wait 40
 java ticking dit_near
 java frozen dit_far
+# a frozen monster still despawns (far monsters must not fill the mob cap)
+cmd difficulty easy
+cmd forceload add 300 8
+cmd summon minecraft:zombie 300.5 -60 8.5 {Tags:["dit","dit_zombie"]}
+wait 40
+java gone dit_zombie
+# a minecart the player sits in keeps ticking even far from where it is
+cmd summon minecraft:minecart 600.5 -60 3.5 {Tags:["dit","dit_boat"]}
+wait 5
+cmd ride @p mount @e[tag=dit_boat,limit=1]
+wait 10
+java riding_ticks dit_boat
 logged director_ran /\[playtest\] finished/

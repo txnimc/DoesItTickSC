@@ -73,8 +73,34 @@ public final class DoesItTick {
         LOG.info("{} loaded on {}", NAME, platform.loader());
     }
 
+    /**
+     * Mods whose entities always tick, whatever the config says: their entities live at far-away "shipyard" or
+     * simulation coordinates (Valkyrien Skies, Create Aeronautics, Sable), or are bullets that must keep flying (TacZ).
+     */
+    private static final Set<String> ALWAYS_TICK_MODS = Set.of("valkyrienskies", "aeronautics", "sable", "tacz");
+    /** Single entities that always tick (Create Big Cannons' cannon mounts, which carry the player). */
+    private static final Set<String> ALWAYS_TICK_ENTITIES = Set.of("createbigcannons:pitch_contraption", "createbigcannons:cannon_carriage");
+
+    public static boolean alwaysTicks(String namespace, String id) {
+        return ALWAYS_TICK_MODS.contains(namespace) || ALWAYS_TICK_ENTITIES.contains(id);
+    }
+
+    /**
+     * A frozen entity still despawns as in vanilla: without this, far-away monsters stay forever, fill the mob cap and
+     * no new ones spawn (big packs: no hostile mobs at night).
+     */
+    public static void whileFrozen(Entity entity) {
+        if (entity.level().isClientSide()) return;
+        if (entity instanceof LivingEntity living) living.setNoActionTime(living.getNoActionTime() + 1);
+        entity.checkDespawn();
+    }
+
     public static boolean isTickable(@NotNull Entity entity) {
         if (entity instanceof Player)
+            return true;
+
+        // seats, helms, mounts and carts: a player rides it (on a ship the seat can be far from the player)
+        if (entity.hasPassenger(e -> e instanceof Player) || entity.getVehicle() != null && isTickable(entity.getVehicle()))
             return true;
 
         CCommon config = AllConfigs.common();
