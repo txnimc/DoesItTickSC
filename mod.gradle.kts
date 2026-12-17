@@ -36,3 +36,11 @@ repositories {
     // Chunk Activity Tracker 2.0.0, the same way (local:chunkactivitytracker:<version>+<target>).
     flatDir { dirs(rootProject.file("../chunk-activity-tracker/dist")) }
 }
+
+repositories {
+    // TxniLib and the other ol1v3 mods (group dev.ol1v3)
+    maven("https://maven.ol1v3.dev/releases") {
+        name = "ol1v3"
+        content { includeGroup("dev.ol1v3") }
+    }
+}
