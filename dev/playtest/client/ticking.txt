@@ -32,6 +32,34 @@ cmd forceload add 300 8
 cmd summon minecraft:zombie 300.5 -60 8.5 {Tags:["dit","dit_zombie"]}
 wait 40
 java gone dit_zombie
+# a frozen monster inside the despawn range (100 blocks) still counts its idle time, so it can despawn at random
+cmd forceload add 700 8
+cmd summon minecraft:zombie 700.5 -60 8.5 {Tags:["dit","dit_idle"]}
+wait 60
+java idle dit_idle
+# a frozen mob that gets hit ticks for the next 5 seconds, then freezes again
+cmd summon minecraft:cow 700.5 -60 3.5 {Tags:["dit","dit_hit"],NoAI:1b}
+wait 20
+java mark dit_hit
+wait 20
+java frozen dit_hit
+cmd damage @e[tag=dit_hit,limit=1] 1 minecraft:mob_attack by @p
+wait 5
+java mark dit_hit
+wait 20
+java ticking dit_hit
+wait 140
+java mark dit_hit
+wait 20
+java frozen dit_hit
+# an arrow far from the player keeps flying (only mobs freeze)
+cmd summon minecraft:arrow 700.5 -20 12.5 {Tags:["dit","dit_arrow"],NoGravity:1b}
+wait 10
+java mark dit_arrow
+wait 20
+java ticking dit_arrow
+cmd kill @e[tag=dit_arrow]
+cmd difficulty peaceful
 # a minecart the player sits in keeps ticking even far from where it is
 cmd summon minecraft:minecart 600.5 -60 3.5 {Tags:["dit","dit_boat"]}
 wait 5

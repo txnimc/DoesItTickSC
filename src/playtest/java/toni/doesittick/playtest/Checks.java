@@ -36,6 +36,12 @@ public final class Checks implements CheckSet {
             var entity = tagged(tag.trim());
             return ol1v3.comparator.api.Checks.result(entity == null || !entity.isAlive(), entity == null ? "despawned" : "still there at " + entity.blockPosition());
         });
+        // idle <tag>: a frozen mob's idle clock runs (what lets it despawn at random, as an idle mob does in vanilla)
+        ol1v3.comparator.api.Checks.registerWithArgument("idle", tag -> {
+            var entity = tagged(tag.trim());
+            boolean ok = entity instanceof net.minecraft.world.entity.LivingEntity living && living.getNoActionTime() >= 40 && !DoesItTick.isTickable(entity);
+            return ol1v3.comparator.api.Checks.result(ok, entity == null ? "no entity tagged " + tag : "idle for " + ((net.minecraft.world.entity.LivingEntity) entity).getNoActionTime() + " ticks, tickable " + DoesItTick.isTickable(entity));
+        });
         ol1v3.comparator.api.Checks.registerWithArgument("riding_ticks", tag -> {
             var entity = tagged(tag.trim());
             boolean ok = entity != null && !entity.getPassengers().isEmpty() && DoesItTick.isTickable(entity);

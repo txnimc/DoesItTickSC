@@ -10,8 +10,8 @@ public class CCommon extends ConfigBase {
 
     public final ConfigGroup living = group(0, "Living Entities Tick Settings", "Does It Tick?");
     public final ConfigBool optimizeEntitiesTicking = b(true, "OptimizeEntitiesTicking", "If you disable this, entities will not stop ticking when they'are far from you, this mod may be useless for you too");
-    public final ConfigInt livingHorizontalTickDist = i(64, 1, Integer.MAX_VALUE, "LivingEntitiesMaxHorizontalTickDistance");
-    public final ConfigInt livingVerticalTickDist = i(32, 1, Integer.MAX_VALUE, "LivingEntitiesMaxVerticalTickDistance");
+    public final ConfigInt livingHorizontalTickDist = i(64, 1, Integer.MAX_VALUE, "LivingEntitiesMaxHorizontalTickDistance", "In blocks, not chunks: 64 is 4 chunks. A mob farther than this from every player stops ticking.");
+    public final ConfigInt livingVerticalTickDist = i(32, 1, Integer.MAX_VALUE, "LivingEntitiesMaxVerticalTickDistance", "In blocks. A mob more than this far above or below every player stops ticking.");
     public final ConfigStringList entitiesWhitelist = list(new ArrayList<>(List.of(
         "minecraft:ender_dragon", "minecraft:ghast", "minecraft:wither", "minecraft:player",
         "alexsmobs:void_worm", "alexsmobs:void_worm_part", "alexsmobs:spectre",
@@ -43,6 +43,9 @@ public class CCommon extends ConfigBase {
     public final ConfigGroup misc = group(0, "Misc");
     public final ConfigBool disableOnClient = b(true, "DisableOnClient");
     public final ConfigBool disableInActiveChunks = b(true, "DisableInActiveChunks", "If you disable this, entities near player bases may be affected.");
+
+    public final ConfigBool freezeOtherEntities = b(false, "FreezeOtherEntities", "Off: only mobs stop ticking far from players.", "On: everything else does too (arrows, ender pearls, fireballs, minecarts, boats, dropped items...), as before 2.0.2. Projectiles then hang in the air out of range.");
+    public final ConfigBool debugLogging = b(false, "DebugLogging", "Writes a line to the log every 10 seconds: how many entities tick and how many are frozen, and the frozen one closest to a player. For bug reports.");
 
     @Override
     public String getName() {

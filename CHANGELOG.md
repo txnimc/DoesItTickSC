@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.0.2
+
+- Fixed hostile mobs no longer spawning: frozen monsters now count idle time and despawn like any idle mob, instead of holding the mob cap
+- Only mobs freeze now. Arrows, ender pearls, fireballs, lightning, minecarts and other non-living entities always tick (`FreezeOtherEntities` brings the old behaviour back)
+- A frozen mob that gets hit, or is chasing a player, ticks again
+- The config says the tick distances are in blocks, and the log warns when they are set very low
+- Added `DebugLogging`: writes ticking and frozen entity counts to the log, for bug reports
+
 ## 2.0.1
 
 - Updated to 26.4.1

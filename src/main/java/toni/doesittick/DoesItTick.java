@@ -8,6 +8,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Monster;
@@ -71,6 +72,11 @@ public final class DoesItTick {
         if (platform.isModLoaded("openpartiesandclaims"))
             opacClaims = new OPACChunkClaimProvider();
         LOG.info("{} loaded on {}", NAME, platform.loader());
+
+        CCommon config = AllConfigs.common();
+        int horizontal = config.livingHorizontalTickDist.get(), vertical = config.livingVerticalTickDist.get();
+        if (config.optimizeEntitiesTicking.get() && (horizontal < 24 || vertical < 12))
+            LOG.warn("Entities stop ticking {} blocks (not chunks) away from players, {} blocks above or below them: they will freeze in plain sight. The defaults are 64 and 32 (LivingEntitiesMaxHorizontalTickDistance / LivingEntitiesMaxVerticalTickDistance in config/does_it_tick-common.toml).", horizontal, vertical);
     }
 
     /**
@@ -86,21 +92,18 @@ public final class DoesItTick {
     }
 
     /**
-     * A frozen entity still despawns as in vanilla: without this, far-away monsters stay forever, fill the mob cap and
-     * no new ones spawn (big packs: no hostile mobs at night).
+     * A frozen mob keeps counting its idle time. The game itself still asks every entity whether it should despawn,
+     * frozen or not, but a mob only despawns at random once it has been idle for 30 seconds, and that clock lives in
+     * its tick. Without this, monsters that spawn out of range stay until the player is 128 blocks away, fill the mob
+     * cap and no new ones spawn (big packs: no hostile mobs at night).
      */
     public static void whileFrozen(Entity entity) {
-        if (entity.level().isClientSide()) return;
-        if (entity instanceof LivingEntity living) living.setNoActionTime(living.getNoActionTime() + 1);
-        entity.checkDespawn();
+        if (entity instanceof LivingEntity living && !entity.level().isClientSide())
+            living.setNoActionTime(living.getNoActionTime() + 1);
     }
 
     public static boolean isTickable(@NotNull Entity entity) {
         if (entity instanceof Player)
-            return true;
-
-        // seats, helms, mounts and carts: a player rides it (on a ship the seat can be far from the player)
-        if (entity.hasPassenger(e -> e instanceof Player) || entity.getVehicle() != null && isTickable(entity.getVehicle()))
             return true;
 
         CCommon config = AllConfigs.common();
@@ -108,26 +111,11 @@ public final class DoesItTick {
             return true;
 
         Level level = entity.level();
-        if (!isOptimizableDim(config, level))
-            return true;
-
         if (config.disableOnClient.get() && level.isClientSide())
             return true;
 
-        if (entity instanceof FallingBlockEntity)
+        if (!isOptimizableDim(config, level))
             return true;
-
-        BlockPos entityPos = entity.blockPosition();
-        if (config.disableInActiveChunks.get()) {
-            int chunkX = entityPos.getX() >> 4;
-            int chunkZ = entityPos.getZ() >> 4;
-            for (int x = -2; x < 2; x++) {
-                for (int z = -2; z < 2; z++) {
-                    if (ChunkActivityTracker.getTotalTimeInChunk(level, chunkX + x, chunkZ + z) > ACTIVE_CHUNK_SECONDS)
-                        return true;
-                }
-            }
-        }
 
         if (entity instanceof LivingEntity living) {
             if (!config.ignoreDeadEntities.get() && living.isDeadOrDying())
@@ -139,22 +127,47 @@ public final class DoesItTick {
 
             if (config.ignorePassiveEntities.get() && !isMonster)
                 return true;
+
+            // in a fight: hit in the last 5 seconds (an arrow from far away), or after a player
+            if (living.getLastHurtByMob() != null || living instanceof Mob mob && mob.getTarget() instanceof Player)
+                return true;
+        } else {
+            if (isOptimizableItemEntity(config, entity))
+                return ThreadLocalRandom.current().nextBoolean() || ThreadLocalRandom.current().nextBoolean();
+
+            // arrows, pearls, fireballs, lightning, minecarts, dropped items... only freeze when asked to: a frozen
+            // projectile hangs in the air and never expires
+            if (!config.freezeOtherEntities.get() || entity instanceof FallingBlockEntity)
+                return true;
         }
 
-        if (isOptimizableItemEntity(config, entity))
-            return ThreadLocalRandom.current().nextBoolean() || ThreadLocalRandom.current().nextBoolean();
-
-        if (isInClaimedChunk(level, entityPos))
+        // seats, helms, mounts and carts: a player rides it (on a ship the seat can be far from the player)
+        if (entity.hasPassenger(e -> e instanceof Player) || entity.getVehicle() != null && isTickable(entity.getVehicle()))
             return true;
 
         EntityType<?> entityType = entity.getType();
         if (((Tickable.EntityType) entityType).doespotatotick$shouldAlwaysTick())
             return true;
 
-        if (shouldTickInRaid(config, level, entityPos, entityType, entity))
+        BlockPos entityPos = entity.blockPosition();
+        if (isNearPlayer(config, level, entityPos))
             return true;
 
-        return isNearPlayer(config, level, entityPos);
+        if (config.disableInActiveChunks.get()) {
+            int chunkX = entityPos.getX() >> 4;
+            int chunkZ = entityPos.getZ() >> 4;
+            for (int x = -2; x < 2; x++) {
+                for (int z = -2; z < 2; z++) {
+                    if (ChunkActivityTracker.getTotalTimeInChunk(level, chunkX + x, chunkZ + z) > ACTIVE_CHUNK_SECONDS)
+                        return true;
+                }
+            }
+        }
+
+        if (isInClaimedChunk(level, entityPos))
+            return true;
+
+        return shouldTickInRaid(config, level, entityPos, entityType, entity);
     }
 
     private static boolean shouldTickInRaid(CCommon config, Level level, BlockPos blockPos, EntityType<?> entityType, Entity entity) {
