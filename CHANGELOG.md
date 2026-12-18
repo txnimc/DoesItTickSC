@@ -2,6 +2,7 @@
 
 ## 2.0.1
 
+- Updated to 26.4.1
 - Far-away monsters despawn again, so they no longer fill the mob cap and stop night spawns
 - Seats, helms and mounts with a player on them keep ticking
 - Valkyrien Skies, Create Aeronautics, Sable, TacZ and Create Big Cannons entities always tick
